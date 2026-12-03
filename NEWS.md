@@ -4,6 +4,12 @@
 
 - Fixed size legends showing proportions, e.g. a centrality score, ten times larger
 
+## Theming
+
+- Fixed themes choosing a PostScript font, such as Helvetica, on Windows screens
+- Improved themes on Windows to register the font they choose for the screen
+- Added "Century Gothic" to the "iheid" fonts, and "Segoe UI" to the "cmu" fonts
+
 # autograph 1.3.0
 
 ## Graphing
