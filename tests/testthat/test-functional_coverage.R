@@ -402,6 +402,15 @@ test_that("a theme whose fonts are missing falls back to the default", {
     available_fonts = function() c("sans", "Arial"))
   expect_message(autograph:::set_font_theme("ethz"), "Setting font to Arial")
   expect_equal(getOption("snet_font"), "Arial")
+  # Where the brand font and Helvetica are missing, as on Windows,
+  # a near relative of the brand font is used before a generic one
+  testthat::local_mocked_bindings(
+    available_fonts = function() c("sans", "Arial", "Century Gothic"))
+  expect_message(autograph:::set_font_theme("iheid"),
+                 "Setting font to Century Gothic")
+  testthat::local_mocked_bindings(
+    available_fonts = function() c("sans", "Segoe UI", "Times"))
+  expect_message(autograph:::set_font_theme("cmu"), "Setting font to Segoe UI")
   # A theme with no preferred fonts asks for none
   autograph:::set_font_theme("default")
   expect_equal(getOption("snet_font"), "sans")

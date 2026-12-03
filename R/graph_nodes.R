@@ -51,7 +51,8 @@ graph_nodes <- function(p, g, node_color, node_shape, node_size,
   range <- if (identical(layout, "lineage"))
     .lineage_size_range(as.numeric(manynet::net_nodes(g))) else
       c(1/manynet::net_nodes(g)*50, 1/manynet::net_nodes(g)*100)
-  p <- p + ggplot2::scale_size(range = range, limits = shared[["nsize"]])
+  p <- p + ggplot2::scale_size(range = range, limits = shared[["nsize"]],
+                               labels = .nsize_labels(out[["nsize_factor"]]))
   p
 }
 
@@ -59,8 +60,10 @@ graph_nodes <- function(p, g, node_color, node_shape, node_size,
 
 .infer_node_mapping <- function(g, node_color, node_size, node_shape,
                                 layout = NULL, shared = NULL) {
+  nsize <- .infer_nsize(g, node_size, layout)
   list("nshape" = .infer_nshape(g, node_shape, shared[["nshape"]]),
-       "nsize" = .infer_nsize(g, node_size, layout),
+       "nsize" = as.vector(nsize),
+       "nsize_factor" = attr(nsize, "rescaled"),
        # A size the user asked for is mapped through aes(), so that it is
        # rescaled and given a legend naming the attribute it came from. A
        # default size is not: it varies only with how crowded the plot is,

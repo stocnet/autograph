@@ -83,8 +83,10 @@ test_that("graphr() takes a single node_size at face value", {
   # [0, 1] was silently multiplied by ten.
   expect_equal(.infer_nsize(manynet::as_tidygraph(net), 0.5), 0.5)
   # A vector of proportions is still rescaled to be visible.
-  expect_equal(.infer_nsize(manynet::as_tidygraph(net), rep(0.5, 8)),
-               rep(5, 8))
+  # The factor is kept with the sizes, so that a legend can divide by it.
+  props <- .infer_nsize(manynet::as_tidygraph(net), rep(0.5, 8))
+  expect_equal(props, rep(5, 8), ignore_attr = TRUE)
+  expect_equal(attr(props, "rescaled"), 10)
 })
 
 test_that("graphr() accepts out-of-range numeric aesthetics without erroring", {

@@ -1,3 +1,9 @@
+# autograph 1.3.1
+
+## Graphing
+
+- Fixed size legends showing proportions, e.g. a centrality score, ten times larger
+
 # autograph 1.3.0
 
 ## Graphing
