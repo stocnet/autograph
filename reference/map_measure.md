@@ -29,7 +29,8 @@ plot(x, ..., labels = NULL)
 - type:
 
   For node and tie measures, whether the plot should be "h" a histogram
-  or "d" a density plot. By default "h".
+  of the counts or "d" a density plot. By default both: the histogram,
+  with the density line scaled to the counts.
 
 - ...:
 
@@ -51,12 +52,13 @@ time.
 
 `plot.network_measure()` returns a plot of the curve that some network
 measures carry, such as the robustness curve returned by
-`netrics::net_by_robustness()`. The share of nodes in the largest
-component is drawn against the share of nodes removed. The dashed line
-is the best case, where every remaining node stays in one component, and
-the area under it is the largest robustness possible, 0.5. Several
-results can be passed together to compare them in one plot. A measure
-without a curve is a single value, so nothing is plotted.
+[`netrics::net_by_robustness()`](https://stocnet.github.io/netrics/reference/measure_fragmentation.html).
+The share of nodes in the largest component is drawn against the share
+of nodes removed. The dashed line is the best case, where every
+remaining node stays in one component, and the area under it is the
+largest robustness possible, 0.5. Several results can be passed together
+to compare them in one plot. A measure without a curve is a single
+value, so nothing is plotted.
 
 ## Examples
 

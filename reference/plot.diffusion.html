@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">autograph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,18 +123,18 @@ blue for S, yellow for E, red for I, green for R,
 and black for D.
 The bars count the new nodes in the first value of I.</p>
 <p><code>plot.diffs_model()</code> draws the simulated diffusions,
-as from <code>infernet::play_diffusions()</code>.
+as from <code><a href="https://stocnet.github.io/infernet/reference/play_diffusions.html" class="external-link">infernet::play_diffusions()</a></code>.
 Without <code>observed</code>, it draws a smoothed line for each value.
 With <code>observed</code>, it draws the proportion of the nodes in the
 infectious value at each step:
 a band that holds the middle <code>level</code> of the simulated diffusions,
 a dashed line for their median,
 and the observed diffusion over them.
-This is the curve that <code>infernet::test_gof()</code> compares.
+This is the curve that <code><a href="https://stocnet.github.io/infernet/reference/test_fit.html" class="external-link">infernet::test_gof()</a></code> compares.
 A diffusion that ends before the others keeps its last value
-until the last step, as in <code>infernet::test_gof()</code>.</p>
+until the last step, as in <code><a href="https://stocnet.github.io/infernet/reference/test_fit.html" class="external-link">infernet::test_gof()</a></code>.</p>
 <p><code>plot.diffusionSweep()</code> draws the share of the nodes that were infected
-for each setting of a sweep, as from <code>infernet::sweep_diffusion()</code>.
+for each setting of a sweep, as from <code><a href="https://stocnet.github.io/infernet/reference/sweep.html" class="external-link">infernet::sweep_diffusion()</a></code>.
 The first argument in <code>vary</code> is on the horizontal axis.
 A sweep compares settings, so each setting is a bar, even where the
 settings are numbers: the median of its runs, labelled with its value

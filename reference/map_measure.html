@@ -9,7 +9,7 @@ as defined in the {manynet} package."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">autograph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,8 @@ or "network_measures" class.</p></dd>
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>For node and tie measures, whether the plot should be
-"h" a histogram or "d" a density plot. By default "h".</p></dd>
+"h" a histogram of the counts or "d" a density plot.
+By default both: the histogram, with the density line scaled to the counts.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -99,7 +100,7 @@ and/or density plot of the distribution of the measure.</p>
 time.</p>
 <p><code>plot.network_measure()</code> returns a plot of the curve that some
 network measures carry, such as the robustness curve returned by
-<code>netrics::net_by_robustness()</code>.
+<code><a href="https://stocnet.github.io/netrics/reference/measure_fragmentation.html" class="external-link">netrics::net_by_robustness()</a></code>.
 The share of nodes in the largest component is drawn against the share of
 nodes removed.
 The dashed line is the best case, where every remaining node stays in one

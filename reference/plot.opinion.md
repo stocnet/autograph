@@ -70,8 +70,9 @@ node attribute named "stubbornness", as when
 `manynet::play_opinion(stubbornness = "stubbornness")` is used.
 
 `plot.opinionSweep()` draws a measure of the opinions at the end for
-each setting of a sweep, as from `infernet::sweep_opinion()`: by
-default, the number of opinion clusters. It draws the settings as
+each setting of a sweep, as from
+[`infernet::sweep_opinion()`](https://stocnet.github.io/infernet/reference/sweep.html):
+by default, the number of opinion clusters. It draws the settings as
 [`plot.diffusionSweep()`](https://stocnet.github.io/autograph/reference/plot.diffusion.md)
 does: a bar for each setting, and a panel for each value of any other
 argument in `vary`.

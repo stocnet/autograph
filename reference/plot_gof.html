@@ -6,7 +6,8 @@ which has its own plot method to ensure a consistent look and feel.
 It is not expected that users will create ag_gof class objects themselves.
 The plot shows a violin plot of the distribution of statistics from the
 simulations, with a boxplot inside the violin to show the interquartile range,
-and dashed lines connecting the 5th and 95th percentiles.
+and dashed lines that join the edges of a band holding 95% of the simulations,
+from the 2.5th to the 97.5th percentile (see perc), as in RSiena.
 The boxplot also shows outliers as crosses.
 The observed statistics are shown as points and connected by a line.
 The observed statistics are also labelled with their value.
@@ -18,7 +19,8 @@ which has its own plot method to ensure a consistent look and feel.
 It is not expected that users will create ag_gof class objects themselves.
 The plot shows a violin plot of the distribution of statistics from the
 simulations, with a boxplot inside the violin to show the interquartile range,
-and dashed lines connecting the 5th and 95th percentiles.
+and dashed lines that join the edges of a band holding 95% of the simulations,
+from the 2.5th to the 97.5th percentile (see perc), as in RSiena.
 The boxplot also shows outliers as crosses.
 The observed statistics are shown as points and connected by a line.
 The observed statistics are also labelled with their value.
@@ -31,7 +33,7 @@ it is shown beneath the x-axis."><meta property="og:image" content="https://stoc
 
     <a class="navbar-brand me-2" href="../index.html">autograph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +78,8 @@ which has its own plot method to ensure a consistent look and feel.
 It is not expected that users will create <code>ag_gof</code> class objects themselves.</p>
 <p>The plot shows a violin plot of the distribution of statistics from the
 simulations, with a boxplot inside the violin to show the interquartile range,
-and dashed lines connecting the 5th and 95th percentiles.
+and dashed lines that join the edges of a band holding 95% of the simulations,
+from the 2.5th to the 97.5th percentile (see <code>perc</code>), as in RSiena.
 The boxplot also shows outliers as crosses.
 The observed statistics are shown as points and connected by a line.
 The observed statistics are also labelled with their value.
@@ -87,13 +90,21 @@ it is shown beneath the x-axis.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'ag_gof'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, perc <span class="op">=</span> <span class="fl">0.05</span>, ylab <span class="op">=</span> <span class="st">"Statistic"</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'gof.stats.monan'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, cumulative <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'sienaGOF'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, cumulative <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  cumulative <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  center <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  scale <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  perc <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  period <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'gof.ergm'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
@@ -113,6 +124,16 @@ it is shown beneath the x-axis.</p>
 <dd><p>An object of class "sienaGOF", "gof.stats.monan", or "gof.ergm".</p></dd>
 
 
+<dt id="arg-perc">perc<a class="anchor" aria-label="anchor" href="#arg-perc"></a></dt>
+<dd><p>The share of simulations outside the dashed band, half on each side.
+By default 0.05, which gives a band from the 2.5th to the 97.5th percentile,
+as in RSiena.</p></dd>
+
+
+<dt id="arg-ylab">ylab<a class="anchor" aria-label="anchor" href="#arg-ylab"></a></dt>
+<dd><p>The label of the y axis. By default "Statistic".</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Other parameters to be passed to the plotting function,
 for example <code>main = "Title"</code> for a different title than the default.</p></dd>
@@ -122,7 +143,26 @@ for example <code>main = "Title"</code> for a different title than the default.<
 <dd><p>Logical, indicating whether the statistics should be
 plotted cumulatively (default FALSE).
 This is typically treated in <code>sienaGOF()</code> for <code>{RSiena}</code>,
-but treated within the plotting function for <code>{MoNAn}</code> and 'ergm'.</p></dd>
+but treated within the plotting function for <code>{MoNAn}</code> and 'ergm'.
+For RSiena, choose a cumulative statistic in <code><a href="https://rdrr.io/pkg/RSiena/man/test_gof.html" class="external-link">RSiena::sienaGOF()</a></code> instead:
+this argument is ignored.</p></dd>
+
+
+<dt id="arg-center">center<a class="anchor" aria-label="anchor" href="#arg-center"></a></dt>
+<dd><p>Logical, whether to subtract the median of the simulations
+from each statistic, as in RSiena. By default FALSE.</p></dd>
+
+
+<dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
+<dd><p>Logical, whether to divide each statistic by the range of the
+simulations and the observation, as in RSiena. By default FALSE.
+This makes little sense without <code>center = TRUE</code>.</p></dd>
+
+
+<dt id="arg-period">period<a class="anchor" aria-label="anchor" href="#arg-period"></a></dt>
+<dd><p>For a goodness of fit object made with <code>join = FALSE</code>,
+the period to plot. By default 1.
+It is ignored when the periods are joined.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
@@ -192,10 +232,12 @@ e.g., <code>autograph:::plot.sienaGOF(res_siena_gof)</code>.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">monan_gof</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_gof-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">siena_gof</span>, cumulative <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">siena_gof</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_gof-2.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ergm_gof</span>, statistic <span class="op">=</span> <span class="st">"espart"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">siena_gof</span>, center <span class="op">=</span> <span class="cn">TRUE</span>, scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_gof-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ergm_gof</span>, statistic <span class="op">=</span> <span class="st">"espart"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_gof-4.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

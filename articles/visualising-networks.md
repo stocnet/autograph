@@ -2366,9 +2366,9 @@ live tutorial — run `run_tute()` at the R console to try it.
 When you are ready, continue with the tutorials in the other `{stocnet}`
 packages — on network structure and centrality in
 [netrics](https://stocnet.github.io/netrics/), and on diffusion and
-regression in `{infernet}` — where the measures you can now visualise
-are properly introduced. Run `run_tute()` at the console to see all
-available tutorials.
+regression in [infernet](https://stocnet.github.io/infernet/) — where
+the measures you can now visualise are properly introduced. Run
+`run_tute()` at the console to see all available tutorials.
 
 ### Glossary
 

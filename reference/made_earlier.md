@@ -96,10 +96,11 @@ An object of class `goldfishFit` of length 31.
 ## Details
 
 `res_netrics_robust` is a list of two robustness results from
-`netrics::net_by_robustness()`, each a "network_measure" with a "curve"
-attribute, on a 50-node scale-free network: `failure`, robustness to
-random failure (100 simulations), and `attack`, robustness to an
-adaptive attack on degree. It was made with:
+[`netrics::net_by_robustness()`](https://stocnet.github.io/netrics/reference/measure_fragmentation.html),
+each a "network_measure" with a "curve" attribute, on a 50-node
+scale-free network: `failure`, robustness to random failure (100
+simulations), and `attack`, robustness to an adaptive attack on degree.
+It was made with:
 
     set.seed(1234)
     g <- manynet::generate_scalefree(50, 1)

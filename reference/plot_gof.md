@@ -9,11 +9,12 @@ expected that users will create `ag_gof` class objects themselves.
 
 The plot shows a violin plot of the distribution of statistics from the
 simulations, with a boxplot inside the violin to show the interquartile
-range, and dashed lines connecting the 5th and 95th percentiles. The
-boxplot also shows outliers as crosses. The observed statistics are
-shown as points and connected by a line. The observed statistics are
-also labelled with their value. If a p-value is available (as in the
-case of
+range, and dashed lines that join the edges of a band holding 95% of the
+simulations, from the 2.5th to the 97.5th percentile (see `perc`), as in
+RSiena. The boxplot also shows outliers as crosses. The observed
+statistics are shown as points and connected by a line. The observed
+statistics are also labelled with their value. If a p-value is available
+(as in the case of
 [`RSiena::sienaGOF()`](https://rdrr.io/pkg/RSiena/man/test_gof.html)),
 it is shown beneath the x-axis.
 
@@ -21,13 +22,21 @@ it is shown beneath the x-axis.
 
 ``` r
 # S3 method for class 'ag_gof'
-plot(x, ...)
+plot(x, perc = 0.05, ylab = "Statistic", ...)
 
 # S3 method for class 'gof.stats.monan'
 plot(x, cumulative = FALSE, ...)
 
 # S3 method for class 'sienaGOF'
-plot(x, cumulative = FALSE, ...)
+plot(
+  x,
+  cumulative = FALSE,
+  center = FALSE,
+  scale = FALSE,
+  perc = 0.05,
+  period = 1,
+  ...
+)
 
 # S3 method for class 'gof.ergm'
 plot(
@@ -45,6 +54,16 @@ plot(
 
   An object of class "sienaGOF", "gof.stats.monan", or "gof.ergm".
 
+- perc:
+
+  The share of simulations outside the dashed band, half on each side.
+  By default 0.05, which gives a band from the 2.5th to the 97.5th
+  percentile, as in RSiena.
+
+- ylab:
+
+  The label of the y axis. By default "Statistic".
+
 - ...:
 
   Other parameters to be passed to the plotting function, for example
@@ -55,7 +74,25 @@ plot(
   Logical, indicating whether the statistics should be plotted
   cumulatively (default FALSE). This is typically treated in
   `sienaGOF()` for `{RSiena}`, but treated within the plotting function
-  for `{MoNAn}` and 'ergm'.
+  for `{MoNAn}` and 'ergm'. For RSiena, choose a cumulative statistic in
+  [`RSiena::sienaGOF()`](https://rdrr.io/pkg/RSiena/man/test_gof.html)
+  instead: this argument is ignored.
+
+- center:
+
+  Logical, whether to subtract the median of the simulations from each
+  statistic, as in RSiena. By default FALSE.
+
+- scale:
+
+  Logical, whether to divide each statistic by the range of the
+  simulations and the observation, as in RSiena. By default FALSE. This
+  makes little sense without `center = TRUE`.
+
+- period:
+
+  For a goodness of fit object made with `join = FALSE`, the period to
+  plot. By default 1. It is ignored when the periods are joined.
 
 - statistic:
 
@@ -130,7 +167,9 @@ Other ergm:
 ``` r
 plot(monan_gof)
 
-plot(siena_gof, cumulative = TRUE)
+plot(siena_gof)
+
+plot(siena_gof, center = TRUE, scale = TRUE)
 
 plot(ergm_gof, statistic = "espart")
 ```

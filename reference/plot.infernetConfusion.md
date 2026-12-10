@@ -1,9 +1,9 @@
 # Plotting how well a model classifies ties
 
 This plotting method is for the result of
-`infernet::diagnose_confusion()`, which compares the ties that a model
-of a binary outcome predicts with the ties that were observed. The S3
-class is "infernetConfusion".
+[`infernet::diagnose_confusion()`](https://stocnet.github.io/infernet/reference/diagnose_confusion.html),
+which compares the ties that a model of a binary outcome predicts with
+the ties that were observed. The S3 class is "infernetConfusion".
 
 - The ROC curve gives the true positive rate against the false positive
   rate at every threshold. The diagonal is a model that guesses, and the
@@ -27,7 +27,7 @@ plot(x, panel = c("all", "roc", "confusion", "metrics"), ...)
 - x:
 
   An object of class "infernetConfusion". For example,
-  `infernet::diagnose_confusion()`.
+  [`infernet::diagnose_confusion()`](https://stocnet.github.io/infernet/reference/diagnose_confusion.html).
 
 - panel:
 

@@ -1,6 +1,51 @@
 # Changelog
 
+## autograph 1.3.1
+
+### Package
+
+- Fixed CRAN warning by adding {infernet} to Suggests for the tests that
+  use it
+
+### Graphing
+
+- Fixed size legends showing proportions, e.g. a centrality score, ten
+  times larger
+
+### Plotting
+
+- Fixed
+  [`plot.node_measure()`](https://stocnet.github.io/autograph/reference/map_measure.md)
+  and
+  [`plot.tie_measure()`](https://stocnet.github.io/autograph/reference/map_measure.md)
+  axes (closes [\#74](https://github.com/stocnet/autograph/issues/74))
+  - Fixed the histogram showing densities on an axis named “Frequency”
+  - Fixed the x axis named “Density”, now named after the measure
+  - Fixed a secondary axis repeating the primary axis, now dropped
+  - Improved the bins to follow the range and number of the scores
+- Improved
+  [`plot.sienaGOF()`](https://stocnet.github.io/autograph/reference/plot_gof.md)
+  to replace RSiena’s method (towards
+  [\#75](https://github.com/stocnet/autograph/issues/75))
+  - Fixed `join = FALSE` results failing with “object ‘period’ not
+    found”
+  - Added `period=` to choose which period to plot
+  - Added `center=` and `scale=`, as in RSiena
+  - Added `perc=` for the band, now from 2.5% to 97.5% as in RSiena
+- Improved GOF plots to draw a 95% band, not a 90% band, by default
+
+### Theming
+
+- Fixed themes choosing a PostScript font, such as Helvetica, on Windows
+  screens
+- Improved themes on Windows to register the font they choose for the
+  screen
+- Added “Century Gothic” to the “iheid” fonts, and “Segoe UI” to the
+  “cmu” fonts
+
 ## autograph 1.3.0
+
+CRAN release: 2026-11-16
 
 ### Graphing
 
@@ -143,12 +188,14 @@
 
 - Added
   [`plot.infernetConfusion()`](https://stocnet.github.io/autograph/reference/plot.infernetConfusion.md)
-  for `infernet::diagnose_confusion()`
+  for
+  [`infernet::diagnose_confusion()`](https://stocnet.github.io/infernet/reference/diagnose_confusion.html)
   - `panel=` shows one panel: “roc”, “confusion”, or “metrics”
 - Adapted
   [`plot.network_measure()`](https://stocnet.github.io/autograph/reference/map_measure.md)
-  for `netrics::net_by_robustness()` curves (closes
-  [\#67](https://github.com/stocnet/autograph/issues/67))
+  for
+  [`netrics::net_by_robustness()`](https://stocnet.github.io/netrics/reference/measure_fragmentation.html)
+  curves (closes [\#67](https://github.com/stocnet/autograph/issues/67))
   - Several results can be compared in one plot,
     e.g. `plot(failure = a, attack = b)`
   - A dashed line shows the most robust case, where R = 0.5

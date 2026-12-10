@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">autograph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,40 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0" id="autograph-130">autograph 1.3.0<a class="anchor" aria-label="anchor" href="#autograph-130"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.3.1" id="autograph-131">autograph 1.3.1<a class="anchor" aria-label="anchor" href="#autograph-131"></a></h2>
+<div class="section level3">
+<h3 id="package-1-3-1">Package<a class="anchor" aria-label="anchor" href="#package-1-3-1"></a></h3>
+<ul><li>Fixed CRAN warning by adding {infernet} to Suggests for the tests that use it</li>
+</ul></div>
+<div class="section level3">
+<h3 id="graphing-1-3-1">Graphing<a class="anchor" aria-label="anchor" href="#graphing-1-3-1"></a></h3>
+<ul><li>Fixed size legends showing proportions, e.g. a centrality score, ten times larger</li>
+</ul></div>
+<div class="section level3">
+<h3 id="plotting-1-3-1">Plotting<a class="anchor" aria-label="anchor" href="#plotting-1-3-1"></a></h3>
+<ul><li>Fixed <code><a href="../reference/map_measure.html">plot.node_measure()</a></code> and <code><a href="../reference/map_measure.html">plot.tie_measure()</a></code> axes (closes <a href="https://github.com/stocnet/autograph/issues/74" class="external-link">#74</a>)
+<ul><li>Fixed the histogram showing densities on an axis named “Frequency”</li>
+<li>Fixed the x axis named “Density”, now named after the measure</li>
+<li>Fixed a secondary axis repeating the primary axis, now dropped</li>
+<li>Improved the bins to follow the range and number of the scores</li>
+</ul></li>
+<li>Improved <code><a href="../reference/plot_gof.html">plot.sienaGOF()</a></code> to replace RSiena’s method (towards <a href="https://github.com/stocnet/autograph/issues/75" class="external-link">#75</a>)
+<ul><li>Fixed <code>join = FALSE</code> results failing with “object ‘period’ not found”</li>
+<li>Added <code>period=</code> to choose which period to plot</li>
+<li>Added <code>center=</code> and <code>scale=</code>, as in RSiena</li>
+<li>Added <code>perc=</code> for the band, now from 2.5% to 97.5% as in RSiena</li>
+</ul></li>
+<li>Improved GOF plots to draw a 95% band, not a 90% band, by default</li>
+</ul></div>
+<div class="section level3">
+<h3 id="theming-1-3-1">Theming<a class="anchor" aria-label="anchor" href="#theming-1-3-1"></a></h3>
+<ul><li>Fixed themes choosing a PostScript font, such as Helvetica, on Windows screens</li>
+<li>Improved themes on Windows to register the font they choose for the screen</li>
+<li>Added “Century Gothic” to the “iheid” fonts, and “Segoe UI” to the “cmu” fonts</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.3.0" id="autograph-130">autograph 1.3.0<a class="anchor" aria-label="anchor" href="#autograph-130"></a></h2><p class="text-muted">CRAN release: 2026-11-16</p>
 <div class="section level3">
 <h3 id="graphing-1-3-0">Graphing<a class="anchor" aria-label="anchor" href="#graphing-1-3-0"></a></h3>
 <ul><li>Improved <code><a href="../reference/plot_graphr.html">graphr()</a></code> arguments
@@ -149,11 +182,11 @@
 </ul></div>
 <div class="section level3">
 <h3 id="plotting-1-2-9">Plotting<a class="anchor" aria-label="anchor" href="#plotting-1-2-9"></a></h3>
-<ul><li>Added <code><a href="../reference/plot.infernetConfusion.html">plot.infernetConfusion()</a></code> for <code>infernet::diagnose_confusion()</code>
+<ul><li>Added <code><a href="../reference/plot.infernetConfusion.html">plot.infernetConfusion()</a></code> for <code><a href="https://stocnet.github.io/infernet/reference/diagnose_confusion.html" class="external-link">infernet::diagnose_confusion()</a></code>
 <ul><li>
 <code>panel=</code> shows one panel: “roc”, “confusion”, or “metrics”</li>
 </ul></li>
-<li>Adapted <code><a href="../reference/map_measure.html">plot.network_measure()</a></code> for <code>netrics::net_by_robustness()</code> curves (closes <a href="https://github.com/stocnet/autograph/issues/67" class="external-link">#67</a>)
+<li>Adapted <code><a href="../reference/map_measure.html">plot.network_measure()</a></code> for <code><a href="https://stocnet.github.io/netrics/reference/measure_fragmentation.html" class="external-link">netrics::net_by_robustness()</a></code> curves (closes <a href="https://github.com/stocnet/autograph/issues/67" class="external-link">#67</a>)
 <ul><li>Several results can be compared in one plot, e.g. <code>plot(failure = a, attack = b)</code>
 </li>
 <li>A dashed line shows the most robust case, where R = 0.5</li>

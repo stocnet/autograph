@@ -77,17 +77,21 @@ for S, yellow for E, red for I, green for R, and black for D. The bars
 count the new nodes in the first value of I.
 
 `plot.diffs_model()` draws the simulated diffusions, as from
-`infernet::play_diffusions()`. Without `observed`, it draws a smoothed
-line for each value. With `observed`, it draws the proportion of the
-nodes in the infectious value at each step: a band that holds the middle
-`level` of the simulated diffusions, a dashed line for their median, and
-the observed diffusion over them. This is the curve that
-`infernet::test_gof()` compares. A diffusion that ends before the others
-keeps its last value until the last step, as in `infernet::test_gof()`.
+[`infernet::play_diffusions()`](https://stocnet.github.io/infernet/reference/play_diffusions.html).
+Without `observed`, it draws a smoothed line for each value. With
+`observed`, it draws the proportion of the nodes in the infectious value
+at each step: a band that holds the middle `level` of the simulated
+diffusions, a dashed line for their median, and the observed diffusion
+over them. This is the curve that
+[`infernet::test_gof()`](https://stocnet.github.io/infernet/reference/test_fit.html)
+compares. A diffusion that ends before the others keeps its last value
+until the last step, as in
+[`infernet::test_gof()`](https://stocnet.github.io/infernet/reference/test_fit.html).
 
 `plot.diffusionSweep()` draws the share of the nodes that were infected
-for each setting of a sweep, as from `infernet::sweep_diffusion()`. The
-first argument in `vary` is on the horizontal axis. A sweep compares
+for each setting of a sweep, as from
+[`infernet::sweep_diffusion()`](https://stocnet.github.io/infernet/reference/sweep.html).
+The first argument in `vary` is on the horizontal axis. A sweep compares
 settings, so each setting is a bar, even where the settings are numbers:
 the median of its runs, labelled with its value where there are 12 bars
 or fewer, with a line for the middle `level` of the runs where they

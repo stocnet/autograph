@@ -252,7 +252,7 @@ circled <- graphr(sw, layout = "circle")
 rbind(stress = check_drawing(graphr(sw, layout = "stress")),
       circle = check_drawing(circled))
 #>        nodes ties crossings slopes length_total length_max length_cv angle_min
-#> stress    32   89       197     71       18.921      0.297     0.218     0.193
+#> stress    32   89       196     70       18.914      0.298     0.218     0.058
 #> circle    32   89      2652     29       58.537      0.707     0.096     5.625
 #>        angle_ideal stress
 #> stress      25.714  0.286

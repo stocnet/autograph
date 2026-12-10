@@ -18,7 +18,7 @@ plot(x, ..., threshold = 0.95, tails = c("two", "one"))
 
   An object obtained from a conditional uniform graph or quadratic
   assignment procedure test. For example,
-  `infernet::test_permutation()`.
+  [`infernet::test_permutation()`](https://stocnet.github.io/infernet/reference/test_measures.html).
 
 - ...:
 
