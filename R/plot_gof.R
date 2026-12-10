@@ -8,7 +8,8 @@
 #'   
 #'   The plot shows a violin plot of the distribution of statistics from the
 #'   simulations, with a boxplot inside the violin to show the interquartile range,
-#'   and dashed lines connecting the 5th and 95th percentiles.
+#'   and dashed lines that join the edges of a band holding 95% of the simulations,
+#'   from the 2.5th to the 97.5th percentile (see `perc`), as in RSiena.
 #'   The boxplot also shows outliers as crosses.
 #'   The observed statistics are shown as points and connected by a line.
 #'   The observed statistics are also labelled with their value.
@@ -54,6 +55,12 @@
 #'   plotted cumulatively (default FALSE).
 #'   This is typically treated in `sienaGOF()` for `{RSiena}`,
 #'   but treated within the plotting function for `{MoNAn}` and 'ergm'.
+#'   For RSiena, choose a cumulative statistic in `RSiena::sienaGOF()` instead:
+#'   this argument is ignored.
+#' @param perc The share of simulations outside the dashed band, half on each side.
+#'   By default 0.05, which gives a band from the 2.5th to the 97.5th percentile,
+#'   as in RSiena.
+#' @param ylab The label of the y axis. By default "Statistic".
 #' @param ... Other parameters to be passed to the plotting function,
 #'   for example `main = "Title"` for a different title than the default.
 #' @returns A violin plot showing the distribution of statistics from the 
@@ -64,7 +71,9 @@
 #' _The American Statistician_, 52:181–184.
 #' \doi{10.1080/00031305.1998.10480559}
 #' @export
-plot.ag_gof <- function(x, ...){
+plot.ag_gof <- function(x, perc = 0.05, ylab = "Statistic", ...){
+  if (!is.numeric(perc) || length(perc) != 1 || perc <= 0 || perc >= 1)
+    manynet::snet_abort("{.arg perc} must be one number between 0 and 1.")
   obs <- x[[1]]
   sims <- x[[2]]
   if(all(!is.na(suppressWarnings(as.numeric(sims$name))))){
@@ -74,20 +83,22 @@ plot.ag_gof <- function(x, ...){
   main <- x[[3]]
   p_value <- x[[4]]
   
-  # Compute quantiles for each x
+  if (!"label" %in% names(obs)) obs$label <- obs$value
+  # Compute the two-sided band, by default from 2.5% to 97.5%, as in RSiena
+  q05 <- q95 <- label <- NULL
   if("ego" %in% names(obs)) {
     bounds <- sims |>
       dplyr::group_by(name, ego) |>
       dplyr::summarise(
-        q05 = stats::quantile(value, 0.05),
-        q95 = stats::quantile(value, 0.95),
+        q05 = stats::quantile(value, perc / 2),
+        q95 = stats::quantile(value, 1 - perc / 2),
         .groups = "drop")
     } else {
     bounds <- sims |>
       dplyr::group_by(name) |>
       dplyr::summarise(
-        q05 = stats::quantile(value, 0.05),
-        q95 = stats::quantile(value, 0.95),
+        q05 = stats::quantile(value, perc / 2),
+        q95 = stats::quantile(value, 1 - perc / 2),
         .groups = "drop")
   }
   
@@ -101,14 +112,14 @@ plot.ag_gof <- function(x, ...){
                        linetype = "dashed") +
     ggplot2::geom_point(data = obs, aes(x = name, y = value),
                         color = ag_highlight()) +
-    ggplot2::geom_text(data = obs, aes(label = value), 
+    ggplot2::geom_text(data = obs, aes(label = label), 
                        hjust = 0.05, nudge_x = 0.10,
                        color = ag_highlight()) +
     ggplot2::geom_line(data = obs, aes(x = name, y = value),
                        group = 1,
                        color = ag_highlight()) +
     ag_theme_minimal() +
-    ggplot2::labs(y = "Statistic", title = main, 
+    ggplot2::labs(y = ylab, title = main, 
                   x = if(is.null(p_value)) "" else 
                     paste("p:", round(p_value, 3), collapse = " "))
   if("ego" %in% names(obs)) {
@@ -172,59 +183,86 @@ plot.gof.stats.monan <- function(x, cumulative = FALSE, ...) {
 
 #' @rdname plot_gof
 #' @family RSiena
+#' @param center Logical, whether to subtract the median of the simulations
+#'   from each statistic, as in RSiena. By default FALSE.
+#' @param scale Logical, whether to divide each statistic by the range of the
+#'   simulations and the observation, as in RSiena. By default FALSE.
+#'   This makes little sense without `center = TRUE`.
+#' @param period For a goodness of fit object made with `join = FALSE`,
+#'   the period to plot. By default 1.
+#'   It is ignored when the periods are joined.
 #' @examples
-#' plot(siena_gof, cumulative = TRUE)
+#' plot(siena_gof)
+#' plot(siena_gof, center = TRUE, scale = TRUE)
 #' @export
-plot.sienaGOF <- function(x, cumulative = FALSE, ...){
+plot.sienaGOF <- function(x, cumulative = FALSE, center = FALSE, scale = FALSE,
+                          perc = 0.05, period = 1, ...){
   
+  if (isTRUE(cumulative))
+    manynet::snet_info("For RSiena, choose a cumulative statistic in",
+                       "{.fn RSiena::sienaGOF}: {.arg cumulative} is ignored here.")
+  joined <- isTRUE(attr(x, "joined"))
+  if (!joined && (length(period) != 1 || !period %in% seq_along(x)))
+    manynet::snet_abort("{.arg period} must be one of the {length(x)} periods in the GOF object.")
   args <- list(...)
   if (is.null(args$main)) {
     statName <- tolower(add_spaces(attr(x, "auxiliaryStatisticName")))
     main <- paste("Goodness of fit of", statName)
-    if (!attr(x, "joined")) {
-      main <- paste(main, "Period", period)
+    if (!joined) {
+      main <- paste(main, "period", period)
     }
   } else {
     main = args$main
   }
   EA <- attr(x, "EgoAlter")
   if(is.null(EA)) EA <- FALSE
-  if (attr(x, "joined")) {
+  key <- attr(x, "key")
+  if (joined) {
     x <- x[[1]]
   } else {
     x <- x[[period]]
   }
   sims <- x$Simulations
-  sims.min <- apply(sims, 2, min)
-  sims.max <- apply(sims, 2, max)
-  if(is.null(colnames(sims)) & !is.null(attr(x, "key"))){
-    colnames(sims) <- attr(x, "key") # required for GOFs pre RSiena 1.3.20
+  if(is.null(colnames(sims)) & !is.null(key)){
+    colnames(sims) <- key # required for GOFs pre RSiena 1.3.20
   }
   obs <- x$Observations
-  no_vary <- sims.min == obs & sims.min == sims.max
-  if (any((diag(stats::var(rbind(sims, obs))) == 0))) {
-    statkeys <- attr(x, "key")[which(diag(stats::var(rbind(sims, obs))) == 0)]
-    .inform_no_variance(statkeys)
+  no_vary <- diag(stats::var(rbind(sims, obs))) == 0
+  if (any(no_vary)) {
+    .inform_no_variance(colnames(sims)[no_vary])
   }
+  sims <- sims[, !no_vary, drop = FALSE]
+  obs <- obs[, !no_vary, drop = FALSE]
+  # The labels keep the observed values, as in RSiena.
+  labels <- round(obs[1, ], 3)
   
-  itns <- nrow(sims)
-  n.obs <- nrow(obs)
-  sims <- sims[,!no_vary]
+  # Centring and scaling follow RSiena: the median and range of the simulations,
+  # with the range widened to include the observation.
+  if (center || scale) {
+    sims.min <- pmin(apply(sims, 2, min), obs[1, ])
+    sims.max <- pmax(apply(sims, 2, max), obs[1, ])
+  }
+  if (center) {
+    sims.median <- apply(sims, 2, stats::median)
+    sims <- sweep(sims, 2, sims.median)
+    obs <- sweep(obs, 2, sims.median)
+  }
+  if (scale) {
+    sims.range <- sims.max - sims.min + 1e-6
+    sims <- sweep(sims, 2, sims.range, "/")
+    obs <- sweep(obs, 2, sims.range, "/")
+  }
+  ylab <- if (center && scale) "Statistic (centered and scaled)" else
+    if (scale) "Statistic (scaled)" else
+      if (center) "Statistic (centered)" else "Statistic"
+  
   sims <- as.data.frame(sims) |> dplyr::mutate(sim = 1:nrow(sims))
   sims <- stats::reshape(sims, varying = list(colnames(sims)[-ncol(sims)]), 
                          v.names = "value", timevar = "name", times = colnames(sims)[-ncol(sims)],
                          idvar = "sim", direction = "long") |> 
     dplyr::tibble() |> dplyr::arrange(sim)
-  obs <- obs[!no_vary]
-  obs <- data.frame(name = sims$name[!duplicated(sims$name)], value = obs)
-  
-  # if(!cumulative){
-  #   sims <- sims |> dplyr::group_by(sim) |>
-  #     dplyr::mutate(value = c(.data$value[1], diff(.data$value))) |>
-  #     dplyr::ungroup()
-  #   obs <- obs |> 
-  #     mutate(value = c(.data$value[1], diff(.data$value)))
-  # }
+  obs <- data.frame(name = sims$name[!duplicated(sims$name)],
+                    value = obs[1, ], label = labels)
   
   if(EA){
     if(!all(nchar(obs[,"name"])==2))
@@ -240,7 +278,7 @@ plot.sienaGOF <- function(x, cumulative = FALSE, ...){
   
   out <- list(obs, sims, main, x$p)
   class(out) <- "ag_gof"
-  plot(out)
+  plot(out, perc = perc, ylab = ylab)
 }
 
 #' @rdname plot_gof

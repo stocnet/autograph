@@ -492,6 +492,11 @@ print.grapht <- function(x, ...) {
   all_names <- layouts[[1]]$name
   n <- length(all_names)
   ncol_res <- .grapht_ncolor(waves, node_color)
+  # A wave of proportions is drawn ten times larger (see `.infer_nsize()`), so
+  # the legend divides by the same factor where every wave was rescaled.
+  nsizes <- lapply(waves, function(w) .infer_nsize(w, node_size))
+  factors <- unique(vapply(nsizes, function(s) attr(s, "rescaled") %||% 1,
+                           numeric(1)))
   out <- do.call(rbind, lapply(seq_along(waves), function(i) {
     w <- waves[[i]]
     nshape <- .infer_nshape(w, node_shape)
@@ -500,7 +505,7 @@ print.grapht <- function(x, ...) {
                x = layouts[[i]]$x, y = layouts[[i]]$y,
                present = present[, i],
                isolated = isolated[, i],
-               nsize = rep_len(.infer_nsize(w, node_size), n),
+               nsize = rep_len(as.vector(nsizes[[i]]), n),
                nshape = rep_len(as.character(nshape), n),
                ncolor = rep_len(
                  if (ncol_res$mapped) ncol_res$values[, i] else ncol_res$literal, n),
@@ -510,6 +515,7 @@ print.grapht <- function(x, ...) {
   out$nalpha <- ifelse(out$present &
                          !(isolates == "fade" & out$isolated), 1, 0)
   attr(out, "diffusion") <- ncol_res$diffusion
+  attr(out, "nsize_factor") <- if (length(factors) == 1L) factors else 1
   out
 }
 
@@ -745,7 +751,9 @@ print.grapht <- function(x, ...) {
                                                     13, 7, 11, 14))
   if (nsize_mapped)
     p <- p + ggplot2::scale_size(range = c(1 / n_union * 50,
-                                           1 / n_union * 100))
+                                           1 / n_union * 100),
+                                 labels = .nsize_labels(
+                                   attr(nodes_out, "nsize_factor")))
 
   # --- Labels (drawn above nodes, as in graphr) ----
   # `labels` arrives as the names of the nodes to label (or FALSE for none),

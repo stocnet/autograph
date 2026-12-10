@@ -8,11 +8,19 @@
 \alias{plot.gof.ergm}
 \title{Plotting goodness-of-fit results}
 \usage{
-\method{plot}{ag_gof}(x, ...)
+\method{plot}{ag_gof}(x, perc = 0.05, ylab = "Statistic", ...)
 
 \method{plot}{gof.stats.monan}(x, cumulative = FALSE, ...)
 
-\method{plot}{sienaGOF}(x, cumulative = FALSE, ...)
+\method{plot}{sienaGOF}(
+  x,
+  cumulative = FALSE,
+  center = FALSE,
+  scale = FALSE,
+  perc = 0.05,
+  period = 1,
+  ...
+)
 
 \method{plot}{gof.ergm}(
   x,
@@ -25,13 +33,32 @@
 \arguments{
 \item{x}{An object of class "sienaGOF", "gof.stats.monan", or "gof.ergm".}
 
+\item{perc}{The share of simulations outside the dashed band, half on each side.
+By default 0.05, which gives a band from the 2.5th to the 97.5th percentile,
+as in RSiena.}
+
+\item{ylab}{The label of the y axis. By default "Statistic".}
+
 \item{...}{Other parameters to be passed to the plotting function,
 for example \code{main = "Title"} for a different title than the default.}
 
 \item{cumulative}{Logical, indicating whether the statistics should be
 plotted cumulatively (default FALSE).
 This is typically treated in \code{sienaGOF()} for \code{{RSiena}},
-but treated within the plotting function for \code{{MoNAn}} and 'ergm'.}
+but treated within the plotting function for \code{{MoNAn}} and 'ergm'.
+For RSiena, choose a cumulative statistic in \code{RSiena::sienaGOF()} instead:
+this argument is ignored.}
+
+\item{center}{Logical, whether to subtract the median of the simulations
+from each statistic, as in RSiena. By default FALSE.}
+
+\item{scale}{Logical, whether to divide each statistic by the range of the
+simulations and the observation, as in RSiena. By default FALSE.
+This makes little sense without \code{center = TRUE}.}
+
+\item{period}{For a goodness of fit object made with \code{join = FALSE},
+the period to plot. By default 1.
+It is ignored when the periods are joined.}
 
 \item{statistic}{Character, indicating which statistic to plot.
 Since 'ergm' package GOFs include goodness of fit on multiple statistics,
@@ -53,7 +80,8 @@ It is not expected that users will create \code{ag_gof} class objects themselves
 
 The plot shows a violin plot of the distribution of statistics from the
 simulations, with a boxplot inside the violin to show the interquartile range,
-and dashed lines connecting the 5th and 95th percentiles.
+and dashed lines that join the edges of a band holding 95\% of the simulations,
+from the 2.5th to the 97.5th percentile (see \code{perc}), as in RSiena.
 The boxplot also shows outliers as crosses.
 The observed statistics are shown as points and connected by a line.
 The observed statistics are also labelled with their value.
@@ -97,7 +125,8 @@ e.g., \code{autograph:::plot.sienaGOF(res_siena_gof)}.
 }
 \examples{
 plot(monan_gof)
-plot(siena_gof, cumulative = TRUE)
+plot(siena_gof)
+plot(siena_gof, center = TRUE, scale = TRUE)
 plot(ergm_gof, statistic = "espart")
 }
 \references{

@@ -258,6 +258,18 @@ test_that("node aesthetics map with globally consistent levels", {
   expect_true(all(by_frame == 2))
 })
 
+test_that("a size legend of proportions shows the proportions", {
+  set.seed(1)
+  tl <- manynet::mutate_ties(
+    manynet::mutate_nodes(manynet::ison_adolescents, score = runif(8, 0, 0.4)),
+    wave = sample(1995:1998, 10, replace = TRUE))
+  sc <- ggplot2::ggplot_build(grapht(tl, node_size = "score"))$plot$scales$
+    get_scales("size")
+  br <- sc$get_breaks()
+  labs <- as.numeric(sc$get_labels(br)[!is.na(br)])
+  expect_true(all(labs >= 0 & labs <= 0.4))
+})
+
 test_that("directed networks get trimmed segments and an arrow", {
   dl <- list(
     t1 = manynet::as_tidygraph(igraph::graph_from_data_frame(

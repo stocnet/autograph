@@ -12,8 +12,11 @@ available_fonts <- function(){
     fonts <- c(fonts, names(grDevices::windowsFonts()))
   } else {
     fonts <- c(fonts, names(grDevices::X11Fonts()))
+    # The PostScript names, such as "Helvetica", are drawn by the screen
+    # devices of macOS and Linux, but not by the screen device of Windows,
+    # which warns for each label in a font that it does not know.
+    fonts <- c(fonts, names(grDevices::postscriptFonts()))
   }
-  fonts <- c(fonts, names(grDevices::postscriptFonts()))
   sort(unique(fonts))
 }
 
@@ -39,17 +42,32 @@ set_font_theme <- function(theme){
               "Using default sans-serif font instead.")
     font_match <- "sans"
   }
+  .register_windows_font(font_match[1])
   options(snet_font = font_match[1])
+}
+
+# The screen device of Windows draws only the families that `windowsFonts()`
+# names, which are "serif", "sans", and "mono" until more are added. A font
+# that {systemfonts} finds on the system is added there, so that the screen
+# shows the same font as the {ragg} devices.
+.register_windows_font <- function(font){
+  if(.Platform$OS.type != "windows" || font %in% c("sans", "serif", "mono"))
+    return(invisible(NULL))
+  if(!font %in% names(grDevices::windowsFonts()))
+    do.call(grDevices::windowsFonts,
+            stats::setNames(list(grDevices::windowsFont(font)), font))
+  invisible(NULL)
 }
 
 theme_fonts <- function(theme){
   switch(theme,
-         "iheid" = c("Montserrat", "Helvetica", "Arial", "Verdana"),
+         "iheid" = c("Montserrat", "Helvetica", "Century Gothic", "Arial",
+                     "Verdana"),
          "ethz" = c("DIN Next","Arial"),
          "uzh" = c("Source Sans", "TheSans", "Palatino"),
          "rug" = c("Arial","Parry","Georgia","Open Sans"),
          "oxf" = c("Roboto","Noto Serif","Aktiv Grotesk"),
-         "cmu" = c("Open Sans","Source Serif Pro","Helvetica","Times"),
+         "cmu" = c("Open Sans","Source Serif Pro","Helvetica","Segoe UI","Times"),
          "iast" = c("Gogh","Montserrat","Playfair","Roboto","tse"),
          "hwu" = c("Univers LT Pro","Baskerville BT","Arial"),
          "neon" = "Comic Sans MS",

@@ -407,6 +407,30 @@ test_that("labels stay clear of larger nodes (#13)", {
   expect_gt(mean(built_big$data[[n]]$point.size), mean(built_small$data[[n]]$point.size))
 })
 
+# The labels a size legend shows, for the breaks within its limits.
+size_legend_labels <- function(p) {
+  sc <- ggplot2::ggplot_build(p)$plot$scales$get_scales("size")
+  br <- sc$get_breaks()
+  as.numeric(sc$get_labels(br)[!is.na(br)])
+}
+
+test_that("a size legend of proportions shows the proportions", {
+  set.seed(1)
+  net <- manynet::mutate_nodes(ison_adolescents, score = runif(8, 0, 0.4))
+  labs <- size_legend_labels(graphr(net, node_size = "score"))
+  expect_true(all(labs >= 0 & labs <= 0.4))
+  expect_gt(length(unique(labs)), 1)
+  # The panels of `graphs()` share the scale and its labels
+  other <- manynet::mutate_nodes(ison_adolescents, score = runif(8, 0, 0.9))
+  panels <- graphs(list(net, other), node_size = "score")
+  labs <- lapply(panels, size_legend_labels)
+  expect_identical(labs[[1]], labs[[2]])
+  expect_true(all(labs[[1]] >= 0 & labs[[1]] <= 1))
+  # Sizes above 1 are not rescaled, and their labels are left alone
+  big <- manynet::mutate_nodes(ison_adolescents, score = 1:8)
+  expect_true(any(size_legend_labels(graphr(big, node_size = "score")) > 1))
+})
+
 # Which nodes get labelled. The label layer now carries its own `data` (the
 # selected rows) rather than inheriting the plot's, so the selection can be
 # read straight off it. Found by its geom rather than by position, since an

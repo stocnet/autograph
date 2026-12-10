@@ -24,8 +24,14 @@
     out <- .check_aes_length(out, g, "node_size", manynet::net_nodes(g), "node")
     # A vector of proportions (a centrality score, say) would be invisible at
     # face value, so rescale it into a usable range. A single number is taken
-    # at face value: `node_size = 0.5` means 0.5.
-    if (length(out) > 1 && all(out <= 1 & out >= 0, na.rm = TRUE)) out <- out * 10
+    # at face value: `node_size = 0.5` means 0.5. The factor is kept with the
+    # sizes, so that a legend can show the values as they were given. See
+    # `.nsize_labels()`.
+    if (length(out) > 1 && all(out <= 1 & out >= 0, na.rm = TRUE)) {
+      out <- as.numeric(out) * 10
+      attr(out, "rescaled") <- 10
+      return(out)
+    }
   } else {
     out <- .default_nsize(manynet::net_nodes(g))
     # The default size shrinks with how crowded the plot is, but a multilevel
@@ -41,6 +47,14 @@
 }
 
 .default_nsize <- function(n) min(20, (250 / n) / 2)
+
+# The labels of a size legend, given the factor `.infer_nsize()` rescaled the
+# sizes by. A legend of a centrality score from 0 to 0.39 reads 0 to 0.3, not
+# the 0 to 3 the nodes are sized by.
+.nsize_labels <- function(factor = 1) {
+  if (is.null(factor) || identical(as.numeric(factor), 1)) return(ggplot2::waiver())
+  function(x) format(x / factor, trim = TRUE, drop0trailing = TRUE)
+}
 
 # The sizes a "lineage" draws mapped node sizes between. Other layouts squeeze
 # a mapped size into a narrow range, which for the 30 works of a

@@ -13,47 +13,15 @@
 #'   or "network_measures" class.
 #' @param ... Other arguments to be passed on.
 #' @param type For node and tie measures, whether the plot should be 
-#'   "h" a histogram or "d" a density plot. By default "h".
+#'   "h" a histogram of the counts or "d" a density plot.
+#'   By default both: the histogram, with the density line scaled to the counts.
 #' @returns `plot.node_measure()` and `plot.tie_measure()` returns a histogram 
 #'   and/or density plot of the distribution of the measure.
 #' @examples
 #' plot(netrics::node_by_deg(ison_karateka))
 #' @export
 plot.node_measure <- function(x, type = c("h", "d"), ...) {
-  #type <- match.arg(type)
-  density <- NULL
-  if (is.null(attr(x, "mode"))) attr(x, "mode") <- rep(FALSE, length(x))
-  data <- data.frame(Score = x, Mode = attr(x, "mode"))
-  data <- data[.finite_scores(x), , drop = FALSE]
-  if (length(type) == 2) {
-    p <- ggplot2::ggplot(data = data, ggplot2::aes(x = .data$Score)) +
-      ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)),
-                              binwidth = ifelse(max(data$Score) > 1, 1,
-                                                ifelse(max(data$Score) > 
-                                                         .1, .1, .01)),
-                              fill = ag_base()) +
-      ggplot2::geom_density(colour = ag_highlight(),
-                            linewidth = 1.5) +
-      ggplot2::scale_y_continuous("Frequency", sec.axis = 
-                                    ggplot2::sec_axis(~ ., breaks = c(0,1),
-                                                      name = "Density"))
-  } else if (length(type) == 1 & type == "h") {
-    p <- ggplot2::ggplot(data = data, ggplot2::aes(x = .data$Score)) +
-      ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)),
-                              binwidth = ifelse(max(data$Score) > 1, 1,
-                                                ifelse(max(data$Score) >
-                                                         .1, .1, .01)),
-                              fill = ag_base()) +
-      ggplot2::labs(x = "Density", y = "Frequency")
-  } else if (length(type) == 1 & type == "d") {
-    p <- ggplot2::ggplot(data = data, ggplot2::aes(x = .data$Score)) +
-      ggplot2::geom_density(colour = ag_highlight(),
-                            linewidth = 1.5) +
-      ggplot2::ylab("Density")
-  }
-  p +
-    ag_theme_classic() +
-    ggplot2::theme(panel.grid.major = ggplot2::element_line(colour = "grey90"))
+  .plot_measure(x, type)
 }
 
 #' @rdname map_measure
@@ -61,37 +29,56 @@ plot.node_measure <- function(x, type = c("h", "d"), ...) {
 #' plot(netrics::tie_by_betweenness(ison_karateka))
 #' @export
 plot.tie_measure <- function(x, type = c("h", "d"), ...) {
-  # type <- match.arg(type)
-  data <- data.frame(Score = x)
+  .plot_measure(x, type)
+}
+
+# The histogram shows counts, so its axis is "Frequency".
+# With both types, the density line is scaled to the counts, so that it shares
+# the one axis: the area under the line equals the area of the bars.
+.plot_measure <- function(x, type = c("h", "d")) {
+  count <- NULL
+  type <- match.arg(type, several.ok = TRUE)
+  data <- data.frame(Score = as.numeric(x))
   data <- data[.finite_scores(x), , drop = FALSE]
-  if (length(type) == 2) {
-    p <- ggplot2::ggplot(data = data, ggplot2::aes(x = .data$Score)) +
-      ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)),
-                              binwidth = ifelse(max(data$Score) > 1, 1,
-                                                ifelse(max(data$Score) > 
-                                                         .1, .1, .01)),
-                              fill = ag_base()) +
-      ggplot2::geom_density(colour = ag_highlight(),
-                            linewidth = 1.5) +
-      ggplot2::scale_y_continuous("Frequency", sec.axis = 
-                                    ggplot2::sec_axis(~ ., breaks = c(0,1),
-                                                      name = "Density"))
-  } else if (length(type) == 1 & type == "h") {
-    p <- ggplot2::ggplot(data = data, ggplot2::aes(x = .data$Score)) +
-      ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)),
-                              binwidth = ifelse(max(data$Score) > 1, 1,
-                                                ifelse(max(data$Score) >
-                                                         .1, .1, .01)),
-                              fill = ag_base()) +
-      ggplot2::labs(x = "Density", y = "Frequency")
-  } else if (length(type) == 1 & type == "d") {
-    p <- ggplot2::ggplot(data = data, ggplot2::aes(x = .data$Score)) +
-      ggplot2::geom_density(colour = ag_highlight(),
-                            linewidth = 1.5) +
-      ggplot2::ylab("Density")
+  bins <- .measure_bins(data$Score)
+  p <- ggplot2::ggplot(data = data, ggplot2::aes(x = .data$Score))
+  if ("h" %in% type) {
+    p <- p + ggplot2::geom_histogram(binwidth = bins$width, center = bins$center,
+                                     boundary = bins$boundary, fill = ag_base())
   }
-  p + ag_theme_classic() +
+  if (all(c("h", "d") %in% type)) {
+    bw <- bins$width
+    p <- p + ggplot2::geom_density(ggplot2::aes(y = ggplot2::after_stat(count * bw)),
+                                   colour = ag_highlight(), linewidth = 1.5)
+  } else if ("d" %in% type) {
+    p <- p + ggplot2::geom_density(colour = ag_highlight(), linewidth = 1.5)
+  }
+  p + ggplot2::labs(x = .measure_name(x),
+                    y = if ("h" %in% type) "Frequency" else "Density") +
+    ag_theme_classic() +
     ggplot2::theme(panel.grid.major = ggplot2::element_line(colour = "grey90"))
+}
+
+# The bins come from the range and the number of the scores, not only the maximum.
+# Whole-number scores, such as degree, get one bin for each value
+# when there are not too many values.
+.measure_bins <- function(scores) {
+  rng <- range(scores)
+  if (diff(rng) == 0) return(list(width = 1, center = rng[1], boundary = NULL))
+  if (all(scores == round(scores)) && diff(rng) <= 50)
+    return(list(width = 1, center = 0, boundary = NULL))
+  # Sturges' rule gives the number of bins, from 5 to 30.
+  n_bins <- min(30, max(5, ceiling(log2(length(scores)) + 1)))
+  breaks <- pretty(rng, n = n_bins)
+  list(width = diff(breaks)[1], center = NULL, boundary = breaks[1])
+}
+
+# The axis is named after the measure, as netrics records it, else "Score".
+.measure_name <- function(x) {
+  name <- attr(x, "measure")
+  if (is.null(name) || !is.character(name) || length(name) != 1 || !nzchar(name))
+    return("Score")
+  paste0(toupper(substr(name, 1, 1)), substr(name, 2, nchar(name)))
 }
 
 #' @rdname map_measure

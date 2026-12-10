@@ -22,7 +22,8 @@ Plotting numeric measures}
 or "network_measures" class.}
 
 \item{type}{For node and tie measures, whether the plot should be
-"h" a histogram or "d" a density plot. By default "h".}
+"h" a histogram of the counts or "d" a density plot.
+By default both: the histogram, with the density line scaled to the counts.}
 
 \item{...}{Other arguments to be passed on.}
 

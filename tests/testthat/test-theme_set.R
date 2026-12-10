@@ -62,8 +62,15 @@ test_that("setting fonts works", {
   on.exit(suppressMessages(stocnet_theme("default")), add = TRUE)
   stocnet_theme("iheid")
   p <- plot(monan_gof)
-  # Montserrat is preferred where it is installed, and Helvetica otherwise.
-  expect_true(p$theme$text$family %in% c("Montserrat", "Helvetica"))
+  # The theme takes the first of its fonts that R can see: Montserrat where it
+  # is installed, then Helvetica, but not on Windows, whose screen device does
+  # not draw PostScript fonts, so that Windows takes, e.g., Century Gothic.
+  candidates <- theme_fonts("iheid")
+  expected <- candidates[candidates %in% available_fonts()][1]
+  if (is.na(expected)) expected <- "sans"
+  expect_identical(p$theme$text$family, expected)
+  if (.Platform$OS.type == "windows")
+    expect_false(identical(p$theme$text$family, "Helvetica"))
   skip_on_os("windows") # Arial not available on Windows by default
   stocnet_theme("ethz")
   p <- plot(monan_gof)
