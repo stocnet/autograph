@@ -15,6 +15,12 @@
   - Fixed the x axis named "Density", now named after the measure
   - Fixed a secondary axis repeating the primary axis, now dropped
   - Improved the bins to follow the range and number of the scores
+- Improved `plot.sienaGOF()` to replace RSiena's method (towards #75)
+  - Fixed `join = FALSE` results failing with "object 'period' not found"
+  - Added `period=` to choose which period to plot
+  - Added `center=` and `scale=`, as in RSiena
+  - Added `perc=` for the band, now from 2.5% to 97.5% as in RSiena
+- Improved GOF plots to draw a 95% band, not a 90% band, by default
 
 ## Theming
 
