@@ -25,6 +25,7 @@ Suggests:
     gganimate,
     ggforce (>= 0.5.0),
     gifski,
+    infernet,
     messydates (>= 1.0.0),
     methods,
     netrics (>= 1.0.3),

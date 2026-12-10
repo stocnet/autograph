@@ -1,5 +1,9 @@
 # autograph 1.3.1
 
+## Package
+
+- Fixed CRAN warning by adding {infernet} to Suggests for the tests that use it
+
 ## Graphing
 
 - Fixed size legends showing proportions, e.g. a centrality score, ten times larger

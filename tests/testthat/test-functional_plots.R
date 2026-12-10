@@ -121,7 +121,7 @@ plot_fixture_registry <- list(
     x
   },
   infernetConfusion = function() {
-    # infernet is not in Suggests until it is on CRAN, so skip this class only
+    # infernet is only in Suggests, so skip this class if it is not installed
     if (!requireNamespace("infernet", quietly = TRUE)) return(NULL)
     net <- manynet::mutate_nodes(manynet::ison_adolescents, Age = 12:19)
     fit <- infernet::estimate_mrqap(. ~ ego(Age) + alter(Age), net,
