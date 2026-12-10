@@ -401,3 +401,35 @@ test_that("a measure with NA or infinite values still plots its finite values", 
   expect_error(plot(structure(c(NA, Inf), class = c("node_measure", "numeric"))),
                "no finite values")
 })
+
+test_that("a measure plot names its axes after what they show (#74)", {
+  x <- structure(c(1, 2, 2, 3, 3, 3, 5), measure = "degree centrality",
+                 class = c("node_measure", "numeric"))
+  both <- plot(x)
+  expect_identical(both$labels$x, "Degree centrality")
+  expect_identical(both$labels$y, "Frequency")
+  # The histogram shows counts, and there is no secondary axis.
+  bars <- ggplot2::ggplot_build(both)$data[[1]]
+  expect_equal(sum(bars$count), length(x))
+  expect_equal(max(bars$y), 3)
+  expect_null(both$scales$get_scales("y"))
+  expect_identical(plot(x, type = "h")$labels$y, "Frequency")
+  expect_identical(plot(x, type = "d")$labels$y, "Density")
+  # A measure without a name has the scores on its x axis.
+  y <- structure(c(0.1, 0.4, 0.5), class = c("tie_measure", "numeric"))
+  expect_identical(plot(y)$labels$x, "Score")
+})
+
+test_that("a measure plot takes its bins from the range of the scores (#74)", {
+  bins <- function(x) nrow(ggplot2::ggplot_build(plot(x, type = "h"))$data[[1]])
+  wide <- structure(c(-40, -3.2, -1, 0.5, 2.7, 8.1, 60),
+                    class = c("node_measure", "numeric"))
+  expect_gte(bins(wide), 5)
+  expect_lte(bins(wide), 30)
+  # Whole numbers get one bin for each value.
+  whole <- structure(c(0, 1, 1, 4), class = c("node_measure", "numeric"))
+  expect_equal(bins(whole), 5)
+  # One value gets one bin.
+  same <- structure(c(2, 2, 2), class = c("node_measure", "numeric"))
+  expect_equal(bins(same), 1)
+})

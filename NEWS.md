@@ -8,6 +8,14 @@
 
 - Fixed size legends showing proportions, e.g. a centrality score, ten times larger
 
+## Plotting
+
+- Fixed `plot.node_measure()` and `plot.tie_measure()` axes (closes #74)
+  - Fixed the histogram showing densities on an axis named "Frequency"
+  - Fixed the x axis named "Density", now named after the measure
+  - Fixed a secondary axis repeating the primary axis, now dropped
+  - Improved the bins to follow the range and number of the scores
+
 ## Theming
 
 - Fixed themes choosing a PostScript font, such as Helvetica, on Windows screens
