@@ -41,7 +41,7 @@ try run_tute("Visualisation").'><meta property="og:image" content="https://stocn
 
     <a class="navbar-brand me-2" href="../index.html">autograph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -407,6 +407,27 @@ and give the gap to <code>label_repel</code> instead of <code>label_dist</code>.
 The last plot can be saved to the file system using <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="hypergraphs">Hypergraphs<a class="anchor" aria-label="anchor" href="#hypergraphs"></a></h2>
+
+
+<p>A hypergraph, such as one from <code><a href="https://stocnet.github.io/manynet/reference/modif_project.html" class="external-link">manynet::to_hypergraph()</a></code>,
+is drawn with a coloured band around the members of each hyperedge,
+labelled with the name of the hyperedge,
+and its nodes are sized by how many hyperedges they belong to.
+The nodes are placed by the layout of the two-mode network of nodes and
+hyperedges ("stress" unless another is given), so that the members of
+a hyperedge are placed together.
+Where no other node lies among its members, a band is their hull.
+Otherwise the band closes the gaps between members that lie near one
+another, leaves a hole around each other node among them,
+and joins members that lie far apart by the shortest lines between them.
+The largest bands are drawn beneath the smaller ones.
+Where the network has more than 30 nodes, only the nodes in the most
+hyperedges are labelled, unless <code>labels</code> says otherwise.
+To draw the hyperedges as nodes of a two-mode network instead,
+pass the hypergraph through <code><a href="https://stocnet.github.io/manynet/reference/modif_levels.html" class="external-link">manynet::to_twomode()</a></code> first.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other mapping:
 <code><a href="check_layout.html">check_layout</a></code>,
@@ -458,6 +479,16 @@ The last plot can be saved to the file system using <code><a href="https://ggplo
 <span class="r-plt img"><img src="plot_graphr-11.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">graphr</span><span class="op">(</span><span class="fu">manynet</span><span class="fu">::</span><span class="fu"><a href="https://stocnet.github.io/manynet/reference/make_random.html" class="external-link">generate_random</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">0.2</span><span class="op">)</span>, backbone <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_graphr-12.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># A hypergraph is drawn with a band around the members of each hyperedge</span></span></span>
+<span class="r-in"><span><span class="fu">graphr</span><span class="op">(</span><span class="fu">manynet</span><span class="fu">::</span><span class="fu"><a href="https://stocnet.github.io/manynet/reference/modif_project.html" class="external-link">to_hypergraph</a></span><span class="op">(</span><span class="fu">manynet</span><span class="fu">::</span><span class="va"><a href="https://stocnet.github.io/manynet/reference/irps_revere.html" class="external-link">irps_revere</a></span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_graphr-13.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="fu">graphr</span><span class="op">(</span><span class="fu">manynet</span><span class="fu">::</span><span class="fu"><a href="https://stocnet.github.io/manynet/reference/modif_project.html" class="external-link">to_hypergraph</a></span><span class="op">(</span><span class="va">ison_southern_women</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_graphr-14.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># Or as the two-mode network of its nodes and hyperedges</span></span></span>
+<span class="r-in"><span><span class="fu">graphr</span><span class="op">(</span><span class="fu">manynet</span><span class="fu">::</span><span class="fu"><a href="https://stocnet.github.io/manynet/reference/modif_levels.html" class="external-link">to_twomode</a></span><span class="op">(</span><span class="fu">manynet</span><span class="fu">::</span><span class="fu"><a href="https://stocnet.github.io/manynet/reference/modif_project.html" class="external-link">to_hypergraph</a></span><span class="op">(</span><span class="va">ison_southern_women</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_graphr-15.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

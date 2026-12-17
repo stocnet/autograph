@@ -327,6 +327,26 @@ A
 object. The last plot can be saved to the file system using
 [`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html).
 
+## Hypergraphs
+
+A hypergraph, such as one from
+[`manynet::to_hypergraph()`](https://stocnet.github.io/manynet/reference/modif_project.html),
+is drawn with a coloured band around the members of each hyperedge,
+labelled with the name of the hyperedge, and its nodes are sized by how
+many hyperedges they belong to. The nodes are placed by the layout of
+the two-mode network of nodes and hyperedges ("stress" unless another is
+given), so that the members of a hyperedge are placed together. Where no
+other node lies among its members, a band is their hull. Otherwise the
+band closes the gaps between members that lie near one another, leaves a
+hole around each other node among them, and joins members that lie far
+apart by the shortest lines between them. The largest bands are drawn
+beneath the smaller ones. Where the network has more than 30 nodes, only
+the nodes in the most hyperedges are labelled, unless `labels` says
+otherwise. To draw the hyperedges as nodes of a two-mode network
+instead, pass the hypergraph through
+[`manynet::to_twomode()`](https://stocnet.github.io/manynet/reference/modif_levels.html)
+first.
+
 ## See also
 
 Other mapping:
@@ -378,6 +398,16 @@ graphr(ison_networkers, edge_arrows = 4)
 graphr(ison_networkers, edge_arrows = FALSE)
 
 graphr(manynet::generate_random(80, 0.2), backbone = TRUE)
+
+# }
+# A hypergraph is drawn with a band around the members of each hyperedge
+graphr(manynet::to_hypergraph(manynet::irps_revere))
+
+# \donttest{
+graphr(manynet::to_hypergraph(ison_southern_women))
+
+# Or as the two-mode network of its nodes and hyperedges
+graphr(manynet::to_twomode(manynet::to_hypergraph(ison_southern_women)))
 
 # }
 ```
