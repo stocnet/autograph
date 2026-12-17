@@ -23,6 +23,23 @@
 #'   
 #'   To learn more about what can be done visually,
 #'   try `run_tute("Visualisation")`.
+#' @section Hypergraphs:
+#'   A hypergraph, such as one from `manynet::to_hypergraph()`,
+#'   is drawn with a coloured band around the members of each hyperedge,
+#'   labelled with the name of the hyperedge,
+#'   and its nodes are sized by how many hyperedges they belong to.
+#'   The nodes are placed by the layout of the two-mode network of nodes and
+#'   hyperedges ("stress" unless another is given), so that the members of
+#'   a hyperedge are placed together.
+#'   Where no other node lies among its members, a band is their hull.
+#'   Otherwise the band closes the gaps between members that lie near one
+#'   another, leaves a hole around each other node among them,
+#'   and joins members that lie far apart by the shortest lines between them.
+#'   The largest bands are drawn beneath the smaller ones.
+#'   Where the network has more than 30 nodes, only the nodes in the most
+#'   hyperedges are labelled, unless `labels` says otherwise.
+#'   To draw the hyperedges as nodes of a two-mode network instead,
+#'   pass the hypergraph through `manynet::to_twomode()` first.
 #' @name plot_graphr
 #' @family mapping
 #' @param .data A manynet-consistent object.
@@ -280,6 +297,13 @@
 #' graphr(ison_networkers, edge_arrows = FALSE)
 #' graphr(manynet::generate_random(80, 0.2), backbone = TRUE)
 #' }
+#' # A hypergraph is drawn with a band around the members of each hyperedge
+#' graphr(manynet::to_hypergraph(manynet::irps_revere))
+#' \donttest{
+#' graphr(manynet::to_hypergraph(ison_southern_women))
+#' # Or as the two-mode network of its nodes and hyperedges
+#' graphr(manynet::to_twomode(manynet::to_hypergraph(ison_southern_women)))
+#' }
 #' @export
 graphr <- function(.data, layout = NULL, labels = TRUE,
                    node_color, node_shape, node_size, node_group,
@@ -348,6 +372,19 @@ graphr <- function(.data, layout = NULL, labels = TRUE,
     }
     g <- manynet::delete_isolates(g)
   }
+  # Draw hyperedges as bands ----
+  # A hypergraph is laid out as the two-mode network of its nodes and
+  # hyperedges, and then drawn as its nodes alone, with a band around the
+  # members of each hyperedge. From here on, `g` holds only the nodes, and
+  # the layout is given to them as coordinates. See R/graph_hyperedges.R.
+  hyper <- NULL
+  if (manynet::is_hypergraph(g)) {
+    if (is.null(layout)) layout <- "stress"
+    hyper <- .hyper_layout(g, layout, dots)
+    g <- .hyper_nodes(g)
+    dots[["x"]] <- hyper[["x"]]
+    dots[["y"]] <- hyper[["y"]]
+  }
   # A label for every node of a large network hides the network behind them,
   # so unless labelling was asked for outright, fall back to labelling the
   # nodes that stand out. Decided here rather than above so that the count
@@ -364,6 +401,14 @@ graphr <- function(.data, layout = NULL, labels = TRUE,
       "original network first appears.",
       "Use {.code labels = TRUE} to label all of them.")
     if (!length(labels)) labels <- FALSE
+  } else if (!is.null(hyper) && labels_missing && isTRUE(labels) && n > 30) {
+    # A node without ties has no degree to rank it by, but the hyperedges a
+    # node belongs to say as much about it here.
+    labels <- .hyper_labels(g, hyper[["with"]])
+    manynet::snet_info(
+      "Labelling the {length(labels)} of {n} nodes in the most hyperedges.",
+      "Use {.code labels = TRUE} to label all of them,",
+      "or {.code labels = FALSE} for none.")
   } else if (labels_missing && isTRUE(labels) && n > 30) {
     labels <- structure(5L, criterion = "degree", automatic = TRUE)
     n_lab <- sum(.infer_labels(g, labels))
@@ -390,6 +435,14 @@ graphr <- function(.data, layout = NULL, labels = TRUE,
     node_shape <- .check_node_shape(g, as.character(substitute(node_shape)))
   if (missing(node_size)) node_size <- NULL else if (!is.numeric(node_size)) {
     node_size <- .check_node_size(g, as.character(substitute(node_size)))
+  }
+  # The nodes of a hypergraph are sized by how many hyperedges they belong to,
+  # which the legend names.
+  hyper_size <- !is.null(hyper) && is.null(node_size)
+  if (hyper_size) {
+    g <- manynet::mutate_nodes(g, Hyperedges = .hyper_degree(
+      hyper[["with"]], as.numeric(manynet::net_nodes(g))))
+    node_size <- "Hyperedges"
   }
   if (missing(node_group)) node_group <- NULL else {
     node_group <- .infer_node_group(g, substitute(node_group), parent.frame())
@@ -439,11 +492,17 @@ graphr <- function(.data, layout = NULL, labels = TRUE,
   # Read where the layout left it, since the later steps have no use for it
   # and no reason to carry it. See `layout_scaling()`.
   fit <- attr(p[["data"]], "fit")
+  # Add hyperedges ----
+  # Beneath the nodes, so that each node is seen above the bands it is in.
+  if (!is.null(hyper)) p <- graph_hyperedges(p, hyper)
   # Add edges ----
   p <- graph_edges(p, g, edge_color, edge_size, node_size, edge_bundle, layout,
                    .shared, backbone, edge_arrows)
   # Add nodes ----
   p <- graph_nodes(p, g, node_color, node_shape, node_size, layout, .shared)
+  if (hyper_size) p <- suppressMessages(p + ggplot2::scale_size(
+    range = .hyper_size_range(as.numeric(manynet::net_nodes(g))),
+    limits = .shared[["nsize"]]))
   # Add labels ----
   if (!isFALSE(labels) && manynet::is_labelled(g)) {
     p <- graph_labels(p, g, layout, label_place$gap, label_place$repel,
@@ -452,6 +511,8 @@ graphr <- function(.data, layout = NULL, labels = TRUE,
                       label_direction = label_place$direction,
                       timeline = timeline)
   }
+  # After the node labels, so that the name of each band is read on top.
+  if (!is.null(hyper) && !isFALSE(labels)) p <- .hyper_band_labels(p, hyper)
   # Add the time axis ----
   # After the labels, which may set the x scale this gives its breaks to.
   if (timeline) p <- .add_time_axis(p, g, dots[["ranks"]] %||% dots[["rank"]])

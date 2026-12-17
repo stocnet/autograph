@@ -1019,3 +1019,98 @@ test_that("a large network is laid out at a looser stress tolerance", {
   expect_no_message(graphr(big, layout = "stress", labels = FALSE,
                            tolerance = 1e-4), message = "looser")
 })
+
+test_that("a hypergraph is drawn as a band around each hyperedge", {
+  skip_on_cran()
+  hyper <- manynet::to_hypergraph(manynet::irps_revere)
+  p <- suppressMessages(graphr(hyper))
+  expect_buildable(p)
+  # Only the nodes are drawn, without the hyperedges as nodes of their own
+  expect_equal(nrow(p$data), sum(!igraph::V(manynet::as_igraph(hyper))$type))
+  bands <- Filter(function(l) inherits(l$geom, "GeomPolygon"), p$layers)
+  expect_length(bands, 1)
+  # One band for each of the seven organisations, each in its own colour
+  expect_equal(length(unique(bands[[1]]$data$band)), 7)
+  expect_equal(length(unique(bands[[1]]$data$colour)), 7)
+  # The largest organisation, the Tea Party, is drawn first, at the back
+  first <- bands[[1]]$data[bands[[1]]$data$band == 1, ]
+  expect_true(all(first$colour == first$colour[1]))
+  # The nodes are sized by the hyperedges they belong to
+  expect_true("Hyperedges" %in% names(p$data))
+  expect_equal(max(p$data$Hyperedges), 5)
+  # Each band is labelled with the name of its hyperedge
+  band_labels <- Filter(function(l) "label" %in% names(l$data) &&
+                          "TeaParty" %in% l$data$label, p$layers)
+  expect_length(band_labels, 1)
+  expect_setequal(band_labels[[1]]$data$label, hyper$ties$label)
+})
+
+test_that("a large hypergraph labels the nodes in the most hyperedges", {
+  skip_on_cran()
+  old <- options(snet_verbosity = "verbose")
+  on.exit(options(old))
+  hyper <- manynet::to_hypergraph(manynet::irps_revere)
+  expect_message(p <- graphr(hyper), "most hyperedges")
+  labelled <- Filter(function(l) "name" %in% names(l$data), p$layers)
+  expect_true(all(labelled[[1]]$data$Hyperedges >= 4))
+  # No labels at all, for the nodes or for the bands
+  p <- suppressMessages(graphr(hyper, labels = FALSE))
+  expect_false(any(vapply(p$layers, function(l) "label" %in% names(l$data),
+                          logical(1))))
+})
+
+test_that("a hypergraph can still be drawn as a two-mode network", {
+  skip_on_cran()
+  hyper <- manynet::to_hypergraph(ison_southern_women)
+  p <- suppressMessages(graphr(manynet::to_twomode(hyper)))
+  expect_buildable(p)
+  expect_equal(nrow(p$data), 32)
+  expect_false(any(vapply(p$layers, function(l) inherits(l$geom, "GeomPolygon"),
+                          logical(1))))
+})
+
+test_that("a band is as loose as it can be without taking in other nodes", {
+  inside <- function(band, x, y) {
+    hits <- vapply(split(band, band$ring), function(k)
+      .in_polygon(x, y, k$x, k$y), logical(length(x)))
+    rowSums(matrix(hits, nrow = length(x))) %% 2 == 1
+  }
+  # One member: a disc of the radius around it
+  one <- .hyper_band(cbind(0, 0), 1L, 0.1)
+  expect_equal(sqrt(one$x^2 + one$y^2), rep(0.1, nrow(one)), tolerance = 0.02)
+  # Two members far apart: a strip along the line between them, without the
+  # space around it
+  two <- .hyper_band(cbind(c(0, 2), c(0, 0)), 1:2, 0.1)
+  expect_equal(max(abs(two$y)), 0.1, tolerance = 0.02)
+  expect_equal(range(two$x), c(-0.1, 2.1), tolerance = 0.02)
+  # Members with no other node among them: their hull, middle included
+  square <- cbind(c(0, 2, 2, 0, 3), c(0, 0, 2, 2, 3))
+  hull <- .hyper_band(square, 1:4, 0.1)
+  expect_equal(length(unique(hull$ring)), 1)
+  expect_true(inside(hull, 1, 1))
+  expect_equal(range(hull$x), c(-0.1, 2.1), tolerance = 0.02)
+  # With another node in the middle, the members far apart are joined only by
+  # the shortest lines between them, and the middle stays out
+  square[5, ] <- c(1, 1)
+  apart <- .hyper_band(square, 1:4, 0.1)
+  expect_false(inside(apart, 1, 1))
+  expect_false(inside(apart, 1.5, 1.5))
+  # Members close together are drawn as one area, with a hole only around
+  # the other node among them, and not where a member is missing
+  grid <- as.matrix(expand.grid(x = 0:10 / 10, y = 0:10 / 10))
+  gap <- grid[, "x"] == 0.3 & grid[, "y"] == 0.3
+  xy <- rbind(grid[!gap, ], c(0.75, 0.75))
+  dense <- .hyper_band(xy, seq_len(sum(!gap)), 0.05)
+  expect_equal(length(unique(dense$ring)), 2)
+  expect_true(inside(dense, 0.3, 0.3))
+  expect_true(inside(dense, 0.25, 0.65))
+  expect_false(inside(dense, 0.75, 0.75))
+})
+
+test_that("graphs() shares one layout between hypergraphs", {
+  skip_on_cran()
+  hyper <- manynet::to_hypergraph(ison_southern_women)
+  p <- suppressMessages(graphs(list(hyper, hyper)))
+  expect_s3_class(p, "patchwork")
+  expect_equal(p[[1]]$data$x, p[[2]]$data$x)
+})

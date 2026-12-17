@@ -1,3 +1,15 @@
+# autograph 1.3.2
+
+## Graphing
+
+- Improved `graphr()` to draw a hypergraph as bands around its hyperedges
+  - Draws a band in its own colour around the members of each hyperedge
+  - Draws a band as a hull where no other node lies among the members of its hyperedge
+  - Closes the gaps between nearby members otherwise, with a hole around each other node
+  - Labels each band with the name of its hyperedge
+  - Sizes the nodes by the number of hyperedges they belong to
+  - Labels only the nodes in the most hyperedges of a hypergraph of over 30 nodes
+
 # autograph 1.3.1
 
 ## Package
